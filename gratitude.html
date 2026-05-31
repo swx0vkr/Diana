@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Благодарность 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --rose: #f9c5d5;
+    --rose-deep: #f0a0be;
+    --blush: #fde8ef;
+    --cream: #fff8fb;
+    --petal: #ffd6e7;
+    --soft: #ffe4ef;
+    --text: #7a4f5a;
+    --text-light: #b07a8e;
+    --white: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Petals */
+  .petals-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .petal {
+    position: absolute; width: 10px; height: 15px;
+    background: radial-gradient(ellipse at 40% 30%, #ffd6e7, #f9c5d5aa);
+    border-radius: 50% 0 50% 0; opacity: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(110vh) rotate(360deg) translateX(50px); opacity: 0; }
+  }
+
+  /* Back */
+  .back {
+    position: fixed; top: 28px; left: 32px; z-index: 100;
+    color: var(--text-light); text-decoration: none;
+    font-size: 15px; font-style: italic; letter-spacing: 1px;
+    transition: color 0.3s;
+  }
+  .back:hover { color: var(--rose-deep); }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 80px 20px 60px;
+    background: linear-gradient(160deg, #fff8fb, #fde8ef 50%, #ffd6e7);
+    text-align: center;
+  }
+
+  .hero-icon {
+    font-size: 60px; margin-bottom: 32px;
+    opacity: 0; animation: heartPop 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards 0.3s;
+  }
+  @keyframes heartPop {
+    from { opacity: 0; transform: scale(0.1) rotate(-20deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .hero-label {
+    font-size: 12px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--rose-deep); margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 8vw, 88px);
+    font-style: italic; font-weight: 400; line-height: 1.1;
+    color: var(--text);
+    opacity: 0; animation: fadeUp 1s ease forwards 0.9s;
+    margin-bottom: 28px;
+  }
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 21px);
+    font-style: italic; color: var(--text-light);
+    max-width: 560px; line-height: 1.8;
+    opacity: 0; animation: fadeUp 1s ease forwards 1.3s;
+    margin-bottom: 48px;
+  }
+
+  /* ── Audio player ── */
+  .audio-wrap {
+    opacity: 0; animation: fadeUp 1s ease forwards 1.7s;
+    background: linear-gradient(135deg, var(--white), var(--blush));
+    border-radius: 24px;
+    padding: 28px 40px;
+    border: 1px solid #f9c5d560;
+    box-shadow: 0 6px 40px #f9c5d525;
+    max-width: 480px; width: 100%;
+    margin-bottom: 20px;
+  }
+  .audio-label {
+    font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--rose-deep); margin-bottom: 14px; display: block;
+  }
+  .audio-note {
+    font-size: 14px; color: var(--text-light); font-style: italic;
+    margin-top: 10px;
+  }
+  audio {
+    width: 100%;
+    accent-color: var(--rose-deep);
+    outline: none;
+  }
+  audio::-webkit-media-controls-panel { background: transparent; }
+
+  /* ── Main content area ── */
+  .content { position: relative; z-index: 1; }
+
+  /* Gratitude cards */
+  .section {
+    max-width: 900px; margin: 0 auto; padding: 80px 20px;
+  }
+
+  .section-label {
+    font-size: 12px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--rose-deep); margin-bottom: 16px; display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-style: italic; color: var(--text);
+    margin-bottom: 40px; line-height: 1.2;
+  }
+
+  .gratitude-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .g-card {
+    background: linear-gradient(135deg, var(--white), var(--blush));
+    border-radius: 24px; padding: 36px 28px;
+    border: 1px solid #f9c5d560;
+    box-shadow: 0 4px 30px #f9c5d518;
+    transition: transform 0.4s, box-shadow 0.4s;
+  }
+  .g-card:hover { transform: translateY(-6px); box-shadow: 0 16px 50px #f0a0be28; }
+
+  .g-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px; font-style: italic;
+    color: var(--rose); margin-bottom: 12px;
+    line-height: 1;
+  }
+  .g-text {
+    font-size: 17px; line-height: 1.8;
+    color: var(--text-light);
+  }
+
+  /* Big quote */
+  .big-quote {
+    background: linear-gradient(135deg, #fde8ef, #fff0f6);
+    border-radius: 32px; padding: 60px 48px;
+    text-align: center; border: 1px solid #f9c5d540;
+    box-shadow: 0 8px 50px #f9c5d518;
+    margin: 20px 0;
+  }
+  .bq-icon { font-size: 50px; margin-bottom: 20px; display: block; }
+  .bq-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 3vw, 32px);
+    font-style: italic; color: var(--text);
+    line-height: 1.6; max-width: 680px; margin: 0 auto 28px;
+  }
+
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    position: relative; z-index: 1;
+  }
+
+  /* CTA */
+  .cta { text-align: center; padding: 60px 20px 100px; position: relative; z-index: 1; }
+  .cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-style: italic; color: var(--text);
+    margin-bottom: 20px;
+  }
+  .cta-sub { font-size: 18px; color: var(--text-light); font-style: italic; margin-bottom: 40px; }
+  .btn-primary {
+    padding: 18px 48px;
+    background: linear-gradient(135deg, var(--rose-deep), #e8799a);
+    color: white; border: none; border-radius: 50px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-style: italic; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    box-shadow: 0 8px 30px #f0a0be50;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px #f0a0be70; }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.25s; } .d3 { transition-delay: 0.4s; }
+  .d4 { transition-delay: 0.55s; } .d5 { transition-delay: 0.7s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="petals-bg" id="petals"></div>
+<a href="index.html" class="back">← Назад</a>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-icon">🌸</div>
+  <p class="hero-label">Со всей душой</p>
+  <h1 class="hero-title">Спасибо<br>за всё</h1>
+  <p class="hero-sub">За каждый момент, каждую улыбку, каждое слово. Всё это было по-настоящему.</p>
+
+  <!-- AUDIO PLAYER — замени src на путь к своему аудиофайлу -->
+  <div class="audio-wrap">
+    <span class="audio-label">🎙 Голосовое послание</span>
+    <audio controls>
+      <source src="audio/voiceover.mp3" type="audio/mpeg">
+      <source src="audio/voiceover.ogg" type="audio/ogg">
+      Твой браузер не поддерживает аудио.
+    </audio>
+    <p class="audio-note">← Нажми чтобы услышать</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Gratitude section -->
+<div class="content">
+  <div class="section">
+    <span class="section-label reveal">Из сердца</span>
+    <h2 class="section-title reveal d1">За что я благодарна(ен)</h2>
+
+    <div class="gratitude-grid">
+      <div class="g-card reveal d1">
+        <div class="g-number">01</div>
+        <!-- Сюда впиши свой текст -->
+        <p class="g-text">За твою улыбку, которая всегда делала мой день светлее, даже в самые серые моменты.</p>
+      </div>
+      <div class="g-card reveal d2">
+        <div class="g-number">02</div>
+        <p class="g-text">За то, что ты всегда был(а) рядом, когда это было нужно. За твоё терпение и тепло.</p>
+      </div>
+      <div class="g-card reveal d3">
+        <div class="g-number">03</div>
+        <p class="g-text">За смех. За те моменты, когда мы смеялись до слёз и забывали обо всём на свете.</p>
+      </div>
+      <div class="g-card reveal d4">
+        <div class="g-number">04</div>
+        <p class="g-text">За твою честность. За то, что ты никогда не боял(ась) говорить правду, даже когда это было трудно.</p>
+      </div>
+      <div class="g-card reveal d5">
+        <div class="g-number">05</div>
+        <p class="g-text">За всё время, проведённое вместе. За каждую секунду, которую мы разделили.</p>
+      </div>
+      <div class="g-card reveal d1">
+        <div class="g-number">06</div>
+        <p class="g-text">За то, что ты — это ты. Уникальная, настоящая, живая. Спасибо, что позволил(а) мне быть рядом.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="big-quote reveal">
+      <span class="bq-icon">💌</span>
+      <p class="bq-text">Я хочу, чтобы ты знала(л): время, проведённое с тобой, — самое ценное, что у меня есть. Я унесу его с собой навсегда.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="cta">
+    <h2 class="cta-title reveal">Хочешь увидеть воспоминания?</h2>
+    <p class="cta-sub reveal d1">Фотографии и видео — дальше</p>
+    <a href="memories.html" class="btn-primary reveal d2">Смотреть воспоминания 📸</a>
+  </div>
+</div>
+
+<script>
+// Petals
+const container = document.getElementById('petals');
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (6 + Math.random() * 8) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  container.appendChild(p);
+}
+// Reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

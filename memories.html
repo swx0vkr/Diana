@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Воспоминания 📸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --rose: #f9c5d5;
+    --rose-deep: #f0a0be;
+    --blush: #fde8ef;
+    --cream: #fff8fb;
+    --petal: #ffd6e7;
+    --text: #7a4f5a;
+    --text-light: #b07a8e;
+    --white: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  .petals-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .petal {
+    position: absolute; width: 10px; height: 15px;
+    background: radial-gradient(ellipse at 40% 30%, #ffd6e7, #f9c5d5aa);
+    border-radius: 50% 0 50% 0; opacity: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(110vh) rotate(360deg) translateX(50px); opacity: 0; }
+  }
+
+  .back {
+    position: fixed; top: 28px; left: 32px; z-index: 100;
+    color: var(--text-light); text-decoration: none;
+    font-size: 15px; font-style: italic;
+    transition: color 0.3s;
+  }
+  .back:hover { color: var(--rose-deep); }
+
+  /* Hero */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 60vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 100px 20px 60px;
+    background: linear-gradient(160deg, #fff8fb, #fde8ef 50%, #ffd6e7);
+    text-align: center;
+  }
+  .hero-icon { font-size: 56px; margin-bottom: 28px; opacity: 0; animation: heartPop 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards 0.3s; }
+  @keyframes heartPop {
+    from { opacity: 0; transform: scale(0.1) rotate(-20deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .hero-label { font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--rose-deep); margin-bottom: 16px; opacity: 0; animation: fadeUp 0.8s ease forwards 0.7s; }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 7vw, 80px); font-style: italic;
+    color: var(--text); line-height: 1.1;
+    opacity: 0; animation: fadeUp 1s ease forwards 1s;
+    margin-bottom: 20px;
+  }
+  .hero-sub { font-size: clamp(16px, 2vw, 20px); font-style: italic; color: var(--text-light); max-width: 500px; line-height: 1.8; opacity: 0; animation: fadeUp 1s ease forwards 1.4s; }
+
+  .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--rose), transparent); position: relative; z-index: 1; }
+
+  /* Sections */
+  .section { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 80px 20px; }
+  .section-label { font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--rose-deep); margin-bottom: 16px; display: block; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 48px); font-style: italic; color: var(--text); margin-bottom: 16px; }
+  .section-sub { font-size: 17px; color: var(--text-light); font-style: italic; margin-bottom: 40px; line-height: 1.7; }
+
+  /* ── Photo grid ── */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .photo-slot {
+    aspect-ratio: 4/3;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px dashed #f9c5d590;
+    background: linear-gradient(135deg, var(--white), var(--blush));
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.4s, box-shadow 0.4s, border-color 0.3s;
+    position: relative;
+  }
+  .photo-slot:hover {
+    transform: scale(1.03);
+    box-shadow: 0 16px 50px #f0a0be25;
+    border-color: var(--rose-deep);
+    border-style: solid;
+  }
+  .photo-slot img {
+    width: 100%; height: 100%; object-fit: cover;
+    position: absolute; inset: 0;
+    border-radius: 18px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .photo-slot img.loaded { opacity: 1; }
+  .photo-slot .placeholder-icon { font-size: 36px; position: relative; z-index: 1; }
+  .photo-slot .placeholder-text { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); position: relative; z-index: 1; }
+
+  /* When image loaded, hide placeholder texts */
+  .photo-slot img.loaded ~ .placeholder-icon,
+  .photo-slot img.loaded ~ .placeholder-text { display: none; }
+
+  /* Caption under photo */
+  .photo-caption {
+    font-size: 14px; font-style: italic; color: var(--text-light);
+    text-align: center; margin-top: 8px;
+    padding: 0 4px;
+  }
+
+  .photo-item { display: flex; flex-direction: column; }
+
+  /* ── Video section ── */
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .video-slot {
+    border-radius: 20px; overflow: hidden;
+    border: 2px dashed #f9c5d590;
+    background: linear-gradient(135deg, var(--white), var(--blush));
+    transition: transform 0.4s, box-shadow 0.4s;
+  }
+  .video-slot:hover { transform: translateY(-6px); box-shadow: 0 16px 50px #f0a0be25; }
+  .video-slot video { width: 100%; display: block; }
+  .video-placeholder {
+    aspect-ratio: 16/9;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+  }
+  .video-placeholder-icon { font-size: 40px; }
+  .video-placeholder-text { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); }
+  .video-caption { padding: 16px 20px; font-size: 15px; font-style: italic; color: var(--text-light); }
+
+  /* ── Text block (gratitude moment) ── */
+  .moment-block {
+    background: linear-gradient(135deg, var(--white), var(--blush));
+    border-radius: 24px; padding: 44px 40px;
+    border: 1px solid #f9c5d560;
+    box-shadow: 0 6px 40px #f9c5d518;
+    margin-bottom: 24px;
+  }
+  .moment-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px; font-style: italic; color: var(--rose);
+    line-height: 1; margin-bottom: 12px;
+  }
+  .moment-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-style: italic; color: var(--text);
+    margin-bottom: 12px;
+  }
+  .moment-text { font-size: 17px; line-height: 1.9; color: var(--text-light); }
+
+  /* ── Audio in memories ── */
+  .audio-card {
+    background: linear-gradient(135deg, #fde8ef, #fff0f6);
+    border-radius: 24px; padding: 36px;
+    border: 1px solid #f9c5d560;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .audio-card-title { font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; color: var(--text); margin-bottom: 20px; }
+  audio { width: 100%; accent-color: var(--rose-deep); }
+
+  /* CTA */
+  .cta { text-align: center; padding: 40px 20px 100px; position: relative; z-index: 1; }
+  .btn-primary {
+    padding: 18px 48px;
+    background: linear-gradient(135deg, var(--rose-deep), #e8799a);
+    color: white; border: none; border-radius: 50px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-style: italic; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    box-shadow: 0 8px 30px #f0a0be50;
+    transition: transform 0.3s, box-shadow 0.3s; margin: 10px;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px #f0a0be70; }
+  .btn-outline {
+    padding: 18px 48px;
+    background: transparent; color: var(--rose-deep);
+    border: 2px solid var(--rose-deep); border-radius: 50px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-style: italic; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    transition: all 0.3s; margin: 10px;
+  }
+  .btn-outline:hover { background: var(--rose-deep); color: white; transform: translateY(-3px); }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.25s; }
+  .d3 { transition-delay: 0.4s; } .d4 { transition-delay: 0.55s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="petals-bg" id="petals"></div>
+<a href="index.html" class="back">← Назад</a>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-icon">📸</div>
+  <p class="hero-label">Наши моменты</p>
+  <h1 class="hero-title">Воспоминания</h1>
+  <p class="hero-sub">Всё, что осталось в сердце. Фотографии, видео и слова, которые не забываются.</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- Photos -->
+<div class="section">
+  <span class="section-label reveal">Фотографии</span>
+  <h2 class="section-title reveal d1">Моменты, которые остались</h2>
+  <p class="section-sub reveal d2">Замени слоты своими фотографиями — просто укажи путь к файлу в атрибуте src</p>
+
+  <div class="photo-grid reveal d3">
+    <!-- Фото 1 — замени src="photos/photo1.jpg" на свой файл -->
+    <div class="photo-item">
+      <div class="photo-slot">
+        <img src="photos/photo1.jpg" alt="Фото 1" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="placeholder-icon">🌸</div>
+        <div class="placeholder-text">Фото 1</div>
+      </div>
+      <p class="photo-caption">Подпись к фото (измени здесь)</p>
+    </div>
+
+    <!-- Фото 2 -->
+    <div class="photo-item">
+      <div class="photo-slot">
+        <img src="photos/photo2.jpg" alt="Фото 2" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="placeholder-icon">🌸</div>
+        <div class="placeholder-text">Фото 2</div>
+      </div>
+      <p class="photo-caption">Подпись к фото (измени здесь)</p>
+    </div>
+
+    <!-- Фото 3 -->
+    <div class="photo-item">
+      <div class="photo-slot">
+        <img src="photos/photo3.jpg" alt="Фото 3" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="placeholder-icon">🌸</div>
+        <div class="placeholder-text">Фото 3</div>
+      </div>
+      <p class="photo-caption">Подпись к фото (измени здесь)</p>
+    </div>
+
+    <!-- Фото 4 -->
+    <div class="photo-item">
+      <div class="photo-slot">
+        <img src="photos/photo4.jpg" alt="Фото 4" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="placeholder-icon">🌸</div>
+        <div class="placeholder-text">Фото 4</div>
+      </div>
+      <p class="photo-caption">Подпись к фото (измени здесь)</p>
+    </div>
+
+    <!-- Фото 5 -->
+    <div class="photo-item">
+      <div class="photo-slot">
+        <img src="photos/photo5.jpg" alt="Фото 5" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="placeholder-icon">🌸</div>
+        <div class="placeholder-text">Фото 5</div>
+      </div>
+      <p class="photo-caption">Подпись к фото (измени здесь)</p>
+    </div>
+
+    <!-- Фото 6 -->
+    <div class="photo-item">
+      <div class="photo-slot">
+        <img src="photos/photo6.jpg" alt="Фото 6" onload="this.classList.add('loaded')" onerror="this.style.display='none'">
+        <div class="placeholder-icon">🌸</div>
+        <div class="placeholder-text">Фото 6</div>
+      </div>
+      <p class="photo-caption">Подпись к фото (измени здесь)</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Videos -->
+<div class="section">
+  <span class="section-label reveal">Видео</span>
+  <h2 class="section-title reveal d1">Живые воспоминания</h2>
+  <p class="section-sub reveal d2">Замени src="videos/video1.mp4" на свои видеофайлы</p>
+
+  <div class="video-grid reveal d3">
+    <!-- Видео 1 — замени src -->
+    <div class="video-slot">
+      <video controls poster="photos/photo1.jpg">
+        <source src="videos/video1.mp4" type="video/mp4">
+        <!-- Заглушка если нет файла -->
+      </video>
+      <div class="video-placeholder" id="vp1" style="display:none">
+        <div class="video-placeholder-icon">🎬</div>
+        <div class="video-placeholder-text">Видео 1</div>
+      </div>
+      <p class="video-caption">Подпись к видео (измени здесь)</p>
+    </div>
+
+    <!-- Видео 2 -->
+    <div class="video-slot">
+      <video controls>
+        <source src="videos/video2.mp4" type="video/mp4">
+      </video>
+      <p class="video-caption">Подпись к видео (измени здесь)</p>
+    </div>
+
+    <!-- Видео 3 -->
+    <div class="video-slot">
+      <video controls>
+        <source src="videos/video3.mp4" type="video/mp4">
+      </video>
+      <p class="video-caption">Подпись к видео (измени здесь)</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Text moments -->
+<div class="section">
+  <span class="section-label reveal">Слова</span>
+  <h2 class="section-title reveal d1">Благодарность за моменты</h2>
+
+  <div class="moment-block reveal d2">
+    <div class="moment-number">01</div>
+    <h3 class="moment-title">Тот самый день</h3>
+    <!-- Впиши свой текст -->
+    <p class="moment-text">Опиши здесь конкретный момент или день, который запомнился больше всего. Замени этот текст на свои слова. Это может быть что угодно — прогулка, смех, тишина вдвоём.</p>
+  </div>
+
+  <div class="moment-block reveal d3">
+    <div class="moment-number">02</div>
+    <h3 class="moment-title">Когда ты улыбалась(лся)</h3>
+    <p class="moment-text">Ещё один момент, который ты хочешь сохранить. Напиши всё, что хочется — это твоё пространство. Замени этот текст на свои слова.</p>
+  </div>
+
+  <div class="moment-block reveal d4">
+    <div class="moment-number">03</div>
+    <h3 class="moment-title">Спасибо</h3>
+    <p class="moment-text">За всё. За каждый миг. За то, что ты позволил(а) мне быть частью твоей истории. Этот текст тоже можно изменить на свои слова.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Audio -->
+<div class="section">
+  <span class="section-label reveal">Звук</span>
+  <h2 class="section-title reveal d1">Фоновая музыка или послание</h2>
+
+  <div class="audio-card reveal d2">
+    <h3 class="audio-card-title">🎵 Для этого момента</h3>
+    <!-- Замени src на свой аудиофайл -->
+    <audio controls>
+      <source src="audio/background.mp3" type="audio/mpeg">
+      Твой браузер не поддерживает аудио.
+    </audio>
+  </div>
+
+  <div class="audio-card reveal d3">
+    <h3 class="audio-card-title">🎙 Голосовое послание</h3>
+    <audio controls>
+      <source src="audio/voiceover.mp3" type="audio/mpeg">
+      Твой браузер не поддерживает аудио.
+    </audio>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CTA -->
+<div class="cta">
+  <a href="gratitude.html" class="btn-outline reveal">🌸 Благодарность</a>
+  <a href="love-question.html" class="btn-primary reveal d1">💌 Главный вопрос</a>
+</div>
+
+<script>
+const container = document.getElementById('petals');
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (6 + Math.random() * 8) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  container.appendChild(p);
+}
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Show video placeholder if video fails
+document.querySelectorAll('video').forEach((v, i) => {
+  v.addEventListener('error', () => {
+    v.style.display = 'none';
+    const ph = v.parentElement.querySelector('.video-placeholder');
+    if (ph) { ph.style.display = 'flex'; }
+    else {
+      const d = document.createElement('div');
+      d.className = 'video-placeholder';
+      d.innerHTML = '<div class="video-placeholder-icon">🎬</div><div class="video-placeholder-text">Видео ' + (i+1) + '</div>';
+      v.parentElement.insertBefore(d, v.nextSibling);
+    }
+  });
+});
+</script>
+</body>
+</html>
